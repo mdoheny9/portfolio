@@ -4,23 +4,29 @@ import GitHubLink from "./GitHubLink.astro"
 
 const {title, description, image, link, tags} = Astro.props;
 const modalId = `modal-id-${title.replace(/\s+/g, '-').toLowerCase()}`;
+const isVideo = image?.endsWith('.mp4');
+// Videos use preload="none", so they only download once the modal is opened
+const open = `const m = document.getElementById('${modalId}'); m.classList.add('active'); m.querySelector('video')?.play()`;
+const close = `const m = document.getElementById('${modalId}'); m.classList.remove('active'); m.querySelector('video')?.pause()`;
 ---
 <div class="project-container"
-    onclick={`document.getElementById('${modalId}').classList.add('active')`}>
+    onclick={open}>
     <h3>
         {title}
     </h3>
 </div>
 
 <!-- Modal -->
-<div id={modalId} class="modal" onclick="this.classList.remove('active')">
+<div id={modalId} class="modal" onclick={close}>
   <div class="modal-content" onclick="event.stopPropagation()">
-    <span class="close-btn" onclick={`document.getElementById('${modalId}').classList.remove('active')`}>&times;</span>
+    <span class="close-btn" onclick={close}>&times;</span>
     <div class = "photo-info">
         <h2>{title}</h2>
         <p>{description}</p>
         {link && (<GitHubLink link={link}/>)}
     </div>
-    {image && (<img class = "portfolio" src={`/assets/photos/${image}`} alt={title}/>)}
+    {image && (isVideo
+        ? <video class = "portfolio" src={`/assets/photos/${image}`} aria-label={title} preload="none" loop muted playsinline></video>
+        : <img class = "portfolio" src={`/assets/photos/${image}`} alt={title} loading="lazy"/>)}
   </div>
 </div>

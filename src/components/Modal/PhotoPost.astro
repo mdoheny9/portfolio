@@ -7,11 +7,13 @@ if (date) {
   const d = new Date(date);
   formattedDate = `${String(d.getUTCMonth() + 1).padStart(2,'0')}/${String(d.getUTCDate()).padStart(2,'0')}/${d.getUTCFullYear()}`;
 }
+// Thumbnails are 600px wide WebP copies that share the photos base name
+const thumbnail = image.replace(/\.\w+$/, '.webp');
 const modalId = `modal-id-${title.replace(/\s+/g, '-').toLowerCase()}`;
 ---
 <div class="thumbnail">
     <img 
-        src={`/assets/photos/thumbnails/${image}`}
+        src={`/assets/photos/thumbnails/${thumbnail}`}
         alt={title}
         class="thumbnail-info"
         onclick={`document.getElementById('${modalId}').classList.add('active')`}

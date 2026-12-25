@@ -54,7 +54,6 @@ export default function Parallax() {
             <div class="keyart_layer parallax" id="keyart-3" data-speed="26" style="transform: translateZ(0);"></div>
             <div class="keyart_layer parallax" id="keyart-4" data-speed="36" style="transform: translateZ(0);"></div>
             <div class="keyart_layer parallax" id="keyart-5" data-speed="69" style="transform: translateZ(0);"></div>
-            <div class="keyart_layer parallax" id="keyart-6" data-speed="100" style="transform: translateZ(0);"></div>
         </div>
     );
 }

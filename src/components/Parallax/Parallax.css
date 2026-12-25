@@ -6,6 +6,7 @@
         display: block;
     }
 .keyart {
+	height: min(160vh, 126vw);
 	position: relative;
 	top: 0;
 	z-index: -1;
@@ -22,30 +23,41 @@
 	position: fixed;
 }
 	#keyart-1 {
-		background-image: url("/assets/backgrounds/Layer001-min.png");
+		background-image: url("/assets/backgrounds/Layer001-1920.webp");
 	}
 	#keyart-2 {
-		background-image: url("/assets/backgrounds/Layer002-min.png");
+		background-image: url("/assets/backgrounds/Layer002-1920.webp");
 	}
 	#keyart-3 {
-		background-image: url("/assets/backgrounds/Layer003-min.png");
+		background-image: url("/assets/backgrounds/Layer003-1920.webp");
 	}
 	#keyart-4 {
-		background-image: url("/assets/backgrounds/Layer004-min.png");
+		background-image: url("/assets/backgrounds/Layer004-1920.webp");
 	}
 	#keyart-5 {
-		background-image: url("/assets/backgrounds/Layer005-min.png");
-	}
-	#keyart-6 {
-		background-image: url("/assets/backgrounds/Layer006.png");
+		background-image: url("/assets/backgrounds/Layer005-1920.webp");
 	}
 	#keyart-7 {
-		background-image: url("/assets/backgrounds/Title.png");
+		background-image: url("/assets/backgrounds/Title-1920.webp");
 		background-size: 90%;
 		top: 7rem;
 		opacity: 85%;
 	}
 	
+
+/* Foremost layer */
+.maincontain::before {
+	content: "";
+	position: absolute;
+	left: 0;
+	bottom: calc(100% - 1px); /* Shift down to hide the seam :3 */
+	width: 100%;
+	height: min(160vh, 126vw);
+	background-color: inherit;
+	mask: url("/assets/backgrounds/Layer006-1920.webp") top center / 100% auto no-repeat;
+	pointer-events: none;
+}
+
 
 /* MOBILE STYLING */
 
@@ -54,8 +66,20 @@
         height: 60vh;
         background-size: cover;
     }
+    .maincontain::before {
+        height: 60vh;
+        mask-image: url("/assets/backgrounds/Layer006-960.webp");
+        mask-size: cover;
+    }
         #keyart-7 {
             background-size: 70%;
             top: 4rem;
         }
+
+	#keyart-1 { background-image: url("/assets/backgrounds/Layer001-960.webp"); }
+	#keyart-2 { background-image: url("/assets/backgrounds/Layer002-960.webp"); }
+	#keyart-3 { background-image: url("/assets/backgrounds/Layer003-960.webp"); }
+	#keyart-4 { background-image: url("/assets/backgrounds/Layer004-960.webp"); }
+	#keyart-5 { background-image: url("/assets/backgrounds/Layer005-960.webp"); }
+	#keyart-7 { background-image: url("/assets/backgrounds/Title-960.webp"); }
 }
