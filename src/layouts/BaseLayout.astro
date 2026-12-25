@@ -1,7 +1,11 @@
 ---
 import '../styles/global.css';
+import Seo from '../components/Seo.astro';
 
-const {pageTitle, bgImage, bgColour} = Astro.props
+const {pageTitle, bgImage, bgColour, title, description} = Astro.props
+
+// index.astro embeds these pages as sections and sets its own metadata
+const isEmbedded = Astro.url.pathname === "/";
 ---
 <html lang="en">
 	<head>
@@ -9,7 +13,7 @@ const {pageTitle, bgImage, bgColour} = Astro.props
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<meta name="viewport" content="width=device-width" />
 		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
+		{!isEmbedded && <Seo title={title} description={description} />}
 	</head>
 	<body style = {` background-color: ${bgColour}`}>
         <div class = "content">

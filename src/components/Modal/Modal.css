@@ -41,6 +41,8 @@
     height: auto;
     margin: auto;
     border-radius: .5rem;
+}
+.modal-content img.linked {
     cursor: pointer;
 }
 .modal-content .portfolio {

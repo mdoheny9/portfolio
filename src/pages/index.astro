@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import Seo from "../components/Seo.astro"
 import Header from "../components/Navigation/Header.astro"
 import Parallax from "../components/Parallax/Parallax"
 
@@ -12,6 +13,14 @@ const pageTitle = "Welcome!"
 const bgImage = "/assets/backgrounds/Layer61.png";
 const bgColour = "#291b13";
 ---
+<html lang="en">
+<head>
+	<meta charset="utf-8" />
+	<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+	<meta name="viewport" content="width=device-width" />
+	<Seo />
+</head>
+<body>
 <Parallax client:visible />
 <div class="maincontain">
 	<Header />
@@ -51,3 +60,5 @@ const bgColour = "#291b13";
 		observer.observe(section);
 	});
 </script>
+</body>
+</html>
