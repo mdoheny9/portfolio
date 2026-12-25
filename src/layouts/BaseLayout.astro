@@ -2,24 +2,20 @@
 import '../styles/global.css';
 import Seo from '../components/Seo.astro';
 
-const {pageTitle, bgImage, bgColour, title, description} = Astro.props
-
-// index.astro embeds these pages as sections and sets its own metadata
-const isEmbedded = Astro.url.pathname === "/";
+// All optional: Seo and global.css have site-wide defaults
+const { title, description, bgColour } = Astro.props;
 ---
+<!DOCTYPE html>
 <html lang="en">
 	<head>
 		<meta charset="utf-8" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<meta name="viewport" content="width=device-width" />
 		<meta name="generator" content={Astro.generator} />
-		{!isEmbedded && <Seo title={title} description={description} />}
+		<Seo title={title} description={description} />
 	</head>
-	<body style = {` background-color: ${bgColour}`}>
-        <div class = "content">
-            <h1 id = "description">{pageTitle}</h1>
-            <slot/>
-        </div>
+	<body style={bgColour && `background-color: ${bgColour}`}>
+		<slot />
+		<script is:inline src="https://kit.fontawesome.com/ed5ae2fab9.js" crossorigin="anonymous"></script>
 	</body>
 </html>
-<script src="https://kit.fontawesome.com/ed5ae2fab9.js" crossorigin="anonymous"></script>

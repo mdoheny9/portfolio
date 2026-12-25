@@ -1,0 +1,27 @@
+---
+import Section from "./Section.astro"
+import PhotoPost from "../Modal/PhotoPost.astro"
+
+const allPosts = Object.values(import.meta.glob('../../data/posts/*.md', { eager: true }));
+const sortedPosts = allPosts.slice().sort((a:any, b:any) => new Date(b.frontmatter.pubDate).getTime() - new Date(a.frontmatter.pubDate).getTime());
+
+// Also used by src/pages/Photography.astro
+export const bgColour = "#273459";
+---
+
+<Section id="photography" title="Photos I've taken" bgColour={bgColour} bgImage="https://transparenttextures.com/patterns/tex2res4.png" threshold=".25">
+    <div id = "description">
+        <p>
+            A collection of some of the photos I have taken that I think are worth sharing.
+        </p>
+        <p>
+            Feel free to show your support by clicking on the image within the pop-up window, which opens the related post on Instagram.
+        </p>
+    </div>
+    <div class="gallery">
+        {sortedPosts.map((post:any) => {
+            const {title, pubDate, description, camera, image, link} = post.frontmatter;
+            return (<PhotoPost title = {title} image = {image.url} description = {description} date = {pubDate} camera = {camera} link = {link}/>);
+        })}
+    </div>
+</Section>

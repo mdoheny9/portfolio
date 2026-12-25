@@ -1,0 +1,11 @@
+---
+// Shared wrapper for each section of index.astro.
+// The script in index.astro reads the data attributes to fade the background on scroll.
+const { id, title, bgColour, bgImage, threshold } = Astro.props;
+---
+<section id={id} data-threshold={threshold} data-bg={bgColour} data-image={bgImage}>
+    <div class="content">
+        <h1 id="description">{title}</h1>
+        <slot />
+    </div>
+</section>

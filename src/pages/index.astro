@@ -1,33 +1,20 @@
 ---
-import '../styles/global.css';
-import Seo from "../components/Seo.astro"
+import BaseLayout from "../layouts/BaseLayout.astro"
 import Header from "../components/Navigation/Header.astro"
 import Parallax from "../components/Parallax/Parallax"
-
-import About, { bgColour as aboutBg, bgImage as aboutImg } from "./About.astro";
-import Portfolio, { bgColour as portfolioBg, bgImage as portfolioImg } from "./Portfolio.astro";
-import Photography, { bgColour as photoBg, bgImage as photoImg } from "./Photography.astro";
-import Contact, { bgColour as contactBg, bgImage as contactImg } from "./Contact.astro";
-
-const pageTitle = "Welcome!"
-const bgImage = "/assets/backgrounds/Layer61.png";
-const bgColour = "#291b13";
+import About from "../components/sections/About.astro"
+import Portfolio from "../components/sections/Portfolio.astro"
+import Photography from "../components/sections/Photography.astro"
+import Contact from "../components/sections/Contact.astro"
 ---
-<html lang="en">
-<head>
-	<meta charset="utf-8" />
-	<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-	<meta name="viewport" content="width=device-width" />
-	<Seo />
-</head>
-<body>
+<BaseLayout>
 <Parallax client:visible />
 <div class="maincontain">
 	<Header />
-	<section id="about" data-threshold = ".8" data-bg={aboutBg} data-image={aboutImg}><About /></section>
-	<section id="portfolio" data-bg={portfolioBg} data-image={portfolioImg}><Portfolio /></section>
-	<section id="photography" data-threshold = ".25" data-bg={photoBg} data-image={photoImg}><Photography /></section>
-	<section id="contact" data-bg={contactBg} data-image={contactImg}><Contact /></section>
+	<About />
+	<Portfolio />
+	<Photography />
+	<Contact />
 </div>
 <footer>
 </footer>
@@ -60,5 +47,4 @@ const bgColour = "#291b13";
 		observer.observe(section);
 	});
 </script>
-</body>
-</html>
+</BaseLayout>

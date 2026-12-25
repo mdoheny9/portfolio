@@ -1,12 +1,7 @@
 ---
-import BaseLayout from "../layouts/BaseLayout.astro"
-
-const pageTitle = "Welcome!"
-
-export const bgColour = "#291b13";
-export const bgImage = "";
+import Section from "./Section.astro"
 ---
-<BaseLayout title = "About | Megan Doheny" description = "About Megan Doheny and Portfolio website" pageTitle = {pageTitle} bgColour = {bgColour}>
+<Section id="about" title="Welcome!" bgColour="#291b13" threshold=".8">
     <div id = "description">
         <p>
             Hi, my name is Megan! Welcome to my portfolio website showcasing technical projects and creative work.
@@ -20,4 +15,4 @@ export const bgImage = "";
         </p>
     </div>
     
-</BaseLayout>
+</Section>

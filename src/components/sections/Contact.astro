@@ -1,12 +1,7 @@
 ---
-import BaseLayout from "../layouts/BaseLayout.astro"
-
-const pageTitle = "Contact me"
-
-export const bgColour = "#2b2b47"
-export const bgImage = "https://transparenttextures.com/patterns/stardust.png"
+import Section from "./Section.astro"
 ---
-<BaseLayout title = "Contact | Megan Doheny" description = "Find Megan Doheny on GitHub, LinkedIn and Instagram, or get in touch by email." pageTitle = {pageTitle} bgColour = {bgColour} bgImage = {bgImage}>
+<Section id="contact" title="Contact me" bgColour="#2b2b47" bgImage="https://transparenttextures.com/patterns/stardust.png">
     <div id = "description">
         <p>
             You can find me on all the platforms below!
@@ -30,4 +25,4 @@ export const bgImage = "https://transparenttextures.com/patterns/stardust.png"
             Instagram
         </a>
     </div>
-</BaseLayout>
+</Section>

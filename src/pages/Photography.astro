@@ -1,29 +1,7 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro"
-import PhotoPost from "../components/Modal/PhotoPost.astro"
-
-const pageTitle = "Photos I've taken"
-const allPosts = Object.values(import.meta.glob('./posts/*.md', { eager: true }));
-const sortedPosts = allPosts.slice().sort((a:any, b:any) => new Date(b.frontmatter.pubDate).getTime() - new Date(a.frontmatter.pubDate).getTime());
-
-// export const bgColour = "#182847"
-export const bgColour = "#273459"
-export const bgImage = "https://transparenttextures.com/patterns/tex2res4.png";
+import Photography, { bgColour } from "../components/sections/Photography.astro"
 ---
-
-<BaseLayout title = "Photography | Megan Doheny" description = "Wildlife, plant and landscape photos taken by Megan Doheny." pageTitle = {pageTitle} bgColour = {bgColour} bgImage = {bgImage}>
-    <div id = "description">
-        <p>
-            A collection of some of the photos I have taken that I think are worth sharing.
-        </p>
-        <p>
-            Feel free to show your support by clicking on the image within the pop-up window, which opens the related post on Instagram.
-        </p>
-    </div>
-    <div class="gallery">
-        {sortedPosts.map((post:any) => {
-            const {title, pubDate, description, camera, image, link} = post.frontmatter;
-            return (<PhotoPost title = {title} image = {image.url} description = {description} date = {pubDate} camera = {camera} link = {link}/>);
-        })}
-    </div>
+<BaseLayout title="Photography | Megan Doheny" description="Wildlife, plant and landscape photos taken by Megan Doheny." bgColour={bgColour}>
+	<Photography />
 </BaseLayout>
