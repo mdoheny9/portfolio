@@ -1,0 +1,171 @@
+---
+import "./Carousel.css";
+import { readFile } from "node:fs/promises";
+import { imageMetadata } from "astro/assets/utils";
+
+// items: [{ url, alt }], where url is a file name in public/assets/photos (image or .mp4)
+const { items, label } = Astro.props;
+const multiple = items.length > 1;
+
+// Photo sizes are read at build time, so the strip doesn't shift as photos load
+const slides = await Promise.all(items.map(async ({ url, alt }: any) => {
+    if (url.endsWith('.mp4')) return { url, alt, isVideo: true };
+    const file = `public/assets/photos/${url}`;
+    const meta = await imageMetadata(await readFile(file), file);
+    const rotated = (meta.orientation ?? 1) >= 5; // sideways phone photos
+    const [width, height] = rotated ? [meta.height, meta.width] : [meta.width, meta.height];
+    return { url, alt, style: `--width: ${width}px; --ratio: ${width / height}` };
+}));
+---
+<div class:list={["carousel", { multiple }]} role="group" aria-roledescription="carousel" aria-label={`${label} photos`}>
+    <div class="carousel-frame">
+        <div class="carousel-track">
+            {slides.map(({ url, alt, isVideo, style }: any) => (
+                <div class="carousel-slide">
+                    {isVideo
+                        ? <video src={`/assets/photos/${url}`} aria-label={alt || label} preload="none" loop muted playsinline></video>
+                        : <img src={`/assets/photos/${url}`} alt={alt || label} style={style} loading="lazy" decoding="async"/>}
+                </div>
+            ))}
+        </div>
+        {multiple && (
+            <button type="button" class="carousel-arrow prev" aria-label="Previous photo" disabled>&#8249;</button>
+            <button type="button" class="carousel-arrow next" aria-label="Next photo">&#8250;</button>
+        )}
+    </div>
+    {multiple && (
+        <div class="carousel-dots">
+            {items.map((_: any, i: number) => (
+                <button type="button" class="carousel-dot" aria-label={`Photo ${i + 1} of ${items.length}`} aria-current={i === 0 ? "true" : undefined}></button>
+            ))}
+        </div>
+    )}
+</div>
+
+<script>
+    const SLIDE_MS = 500;
+    const SETTLE_MS = 120;
+    const easeInOut = (t: number) => t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    document.querySelectorAll<HTMLElement>(".carousel").forEach(carousel => {
+        const track = carousel.querySelector<HTMLElement>(".carousel-track")!;
+        const slides = [...carousel.querySelectorAll<HTMLElement>(".carousel-slide")];
+        const dots = [...carousel.querySelectorAll<HTMLButtonElement>(".carousel-dot")];
+        const prev = carousel.querySelector<HTMLButtonElement>(".prev");
+        const next = carousel.querySelector<HTMLButtonElement>(".next");
+        let current = 0;
+        let visible = false; // on screen, so videos may play
+        let laidOut = false;
+        let target: number | null = null; // slide being animated to
+        let frame = 0;
+        let settleTimer = 0;
+
+        // How far the track must scroll to centre a slide
+        const centreOf = (slide: HTMLElement) =>
+            slide.offsetLeft + slide.offsetWidth / 2 - track.clientWidth / 2;
+
+        function stopAnimation() {
+            cancelAnimationFrame(frame);
+            target = null;
+            track.style.scrollSnapType = "";
+        }
+
+        function goTo(index: number) {
+            const next = Math.max(0, Math.min(index, slides.length - 1));
+            if (next === (target ?? current)) return;
+            stopAnimation();
+            if (reducedMotion.matches) {
+                track.scrollLeft = centreOf(slides[next]);
+                return;
+            }
+
+            target = next;
+            track.style.scrollSnapType = "none"; // snapping would fight the animation
+            const from = track.scrollLeft;
+            let start: number | null = null;
+            const step = (now: number) => {
+                if (track.clientWidth === 0) return stopAnimation(); // modal was closed
+                start ??= now;
+                const progress = Math.min((now - start) / SLIDE_MS, 1);
+                track.scrollLeft = from + (centreOf(slides[next]) - from) * easeInOut(progress);
+                if (progress < 1) frame = requestAnimationFrame(step);
+                else stopAnimation();
+            };
+            frame = requestAnimationFrame(step);
+        }
+
+        function setCurrent(index: number) {
+            if (index === current) return;
+            current = index;
+            dots.forEach((dot, i) => {
+                if (i === current) dot.setAttribute("aria-current", "true");
+                else dot.removeAttribute("aria-current");
+            });
+            if (prev) prev.disabled = current === 0;
+            if (next) next.disabled = current === slides.length - 1;
+        }
+
+        // Videos only play (and download) while they are the centred slide
+        function updateVideos() {
+            slides.forEach((slide, i) => {
+                const video = slide.querySelector("video");
+                if (!video) return;
+                if (visible && i === current) {
+                    if (video.paused) video.play().catch(() => {});
+                } else {
+                    video.pause();
+                }
+            });
+        }
+
+        // The current slide is whichever one is closest to the centre
+        function update() {
+            if (track.clientWidth > 0) { // 0 while the modal is closed
+                const distances = slides.map(slide => Math.abs(centreOf(slide) - track.scrollLeft));
+                setCurrent(distances.indexOf(Math.min(...distances)));
+            }
+            // Wait for the strip to stop, so starting a video can't make it stutter
+            clearTimeout(settleTimer);
+            settleTimer = window.setTimeout(updateVideos, SETTLE_MS);
+        }
+
+        track.addEventListener("scroll", update, { passive: true });
+        // A swipe or trackpad scroll takes over from the animation
+        track.addEventListener("pointerdown", stopAnimation, { passive: true });
+        track.addEventListener("wheel", stopAnimation, { passive: true });
+
+        // Keep the current slide centred when sizes change (a video loading, or the screen rotating)
+        const resizeObserver = new ResizeObserver(() => {
+            const wasLaidOut = laidOut;
+            laidOut = track.clientWidth > 0;
+            if (wasLaidOut && laidOut && target === null) {
+                track.scrollTo({ left: centreOf(slides[current]), behavior: "instant" });
+            }
+            update();
+        });
+        [track, ...slides].forEach(element => resizeObserver.observe(element));
+
+        // Fires when the carousel comes into or goes out of view, including opening and closing the modal
+        new IntersectionObserver(entries => {
+            visible = entries[entries.length - 1].isIntersecting;
+            // Load the remaining photos up front, so they don't pop in while sliding
+            if (visible) track.querySelectorAll("img").forEach(img => { img.loading = "eager"; });
+            else updateVideos(); // pause straight away on close
+            update();
+        }).observe(track);
+
+        prev?.addEventListener("click", () => goTo((target ?? current) - 1));
+        next?.addEventListener("click", () => goTo((target ?? current) + 1));
+        dots.forEach((dot, i) => dot.addEventListener("click", () => goTo(i)));
+
+        if (slides.length > 1) {
+            document.addEventListener("keydown", e => {
+                const isOpen = carousel.getClientRects().length > 0;
+                if (!isOpen || (e.key !== "ArrowLeft" && e.key !== "ArrowRight")) return;
+                e.preventDefault();
+                goTo((target ?? current) + (e.key === "ArrowRight" ? 1 : -1));
+            });
+        }
+    });
+</script>

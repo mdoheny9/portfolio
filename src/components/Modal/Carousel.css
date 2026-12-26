@@ -1,0 +1,112 @@
+.carousel {
+    --slide-height: 45vh;
+    --slide-max-width: 100cqw;
+    width: 100%;
+}
+.carousel.multiple {
+    --slide-max-width: 85cqw; /* leaves the edges of the neighbouring photos in view */
+}
+.carousel-frame {
+    container-type: inline-size;
+    position: relative;
+}
+.carousel-track {
+    display: flex;
+    gap: 1rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+}
+.carousel:not(.multiple) .carousel-track {
+    justify-content: center;
+}
+.carousel-track::-webkit-scrollbar {
+    display: none;
+}
+.carousel-slide {
+    /* Fixed height, so the modal doesn't jump between photos of different shapes */
+    flex: 0 0 auto;
+    height: var(--slide-height);
+    display: flex;
+    align-items: center;
+    scroll-snap-align: center;
+    scroll-snap-stop: always;
+}
+.modal-content .carousel-slide img,
+.carousel-slide video {
+    max-width: var(--slide-max-width);
+    max-height: 100%;
+    margin: 0;
+    object-fit: contain;
+    border-radius: .5rem;
+}
+.modal-content .carousel-slide img {
+    /* Largest size that fits, without enlarging the photo or cropping it */
+    width: min(var(--width), var(--slide-max-width), var(--slide-height) * var(--ratio));
+    aspect-ratio: var(--ratio);
+}
+
+/* Empty space at both ends, so the first and last photos can be centred */
+.carousel.multiple .carousel-track::before,
+.carousel.multiple .carousel-track::after {
+    content: "";
+    flex: 0 0 50cqw;
+}
+
+.carousel-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 44px;
+    height: 44px;
+    padding: 0 0 .3rem;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: inherit;
+    font-size: 2rem;
+    line-height: 1;
+    color: white;
+    background-color: rgba(0, 0, 0, .6);
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+}
+.carousel-arrow.prev { left: .25rem; }
+.carousel-arrow.next { right: .25rem; }
+.carousel-arrow:hover {
+    background-color: rgba(0, 85, 255, 1);
+}
+.carousel-arrow:disabled {
+    visibility: hidden;
+}
+
+.carousel-dots {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: .5rem;
+}
+.carousel-dot {
+    /* The padding makes the tap area larger than the visible dot */
+    box-sizing: border-box;
+    width: 28px;
+    height: 28px;
+    padding: 9px;
+    border: none;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, .35);
+    background-clip: content-box;
+    cursor: pointer;
+}
+.carousel-dot[aria-current="true"] {
+    background-color: white;
+}
+
+@media (max-width: 768px) {
+    .carousel {
+        --slide-height: 40vh;
+    }
+}

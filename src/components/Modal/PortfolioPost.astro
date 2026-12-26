@@ -1,13 +1,13 @@
 ---
 import "./Modal.css";
 import GitHubLink from "./GitHubLink.astro"
+import Carousel from "./Carousel.astro"
 
-const {title, description, image, link, tags} = Astro.props;
+const {title, description, images = [], link} = Astro.props;
 const modalId = `modal-id-${title.replace(/\s+/g, '-').toLowerCase()}`;
-const isVideo = image?.endsWith('.mp4');
-// Videos use preload="none", so they only download once the modal is opened
-const open = `const m = document.getElementById('${modalId}'); m.classList.add('active'); m.querySelector('video')?.play()`;
-const close = `const m = document.getElementById('${modalId}'); m.classList.remove('active'); m.querySelector('video')?.pause()`;
+// Always open at the top, on the first photo. The carousel plays and pauses its own videos.
+const open = `const m = document.getElementById('${modalId}'); m.classList.add('active'); m.querySelectorAll('.project-modal-body, .carousel-track').forEach(e => e.scrollTo(0, 0))`;
+const close = `document.getElementById('${modalId}').classList.remove('active')`;
 ---
 <div class="project-container"
     onclick={open}>
@@ -17,16 +17,14 @@ const close = `const m = document.getElementById('${modalId}'); m.classList.remo
 </div>
 
 <!-- Modal -->
-<div id={modalId} class="modal" onclick={close}>
+<div id={modalId} class="modal project-modal" onclick={close}>
   <div class="modal-content" onclick="event.stopPropagation()">
-    <span class="close-btn" onclick={close}>&times;</span>
-    <div class = "photo-info">
+    <button type="button" class="close-btn" aria-label="Close" onclick={close}>&times;</button>
+    <div class="project-modal-body">
         <h2>{title}</h2>
         <p>{description}</p>
         {link && (<GitHubLink link={link}/>)}
+        {images.length > 0 && (<Carousel items={images} label={title}/>)}
     </div>
-    {image && (isVideo
-        ? <video class = "portfolio" src={`/assets/photos/${image}`} aria-label={title} preload="none" loop muted playsinline></video>
-        : <img class = "portfolio" src={`/assets/photos/${image}`} alt={title} loading="lazy"/>)}
   </div>
 </div>

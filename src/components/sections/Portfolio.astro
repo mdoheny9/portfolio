@@ -30,10 +30,10 @@ export const bgColour = "#2b3f42";
     <!-- projects -->
     <div class = "project-wall">
         {allProjects.map((post:any) => {
-            const {title, description, image, link, tags} = post.frontmatter;
+            const {title, description, images, link, tags} = post.frontmatter;
             return (
                 <div class = "project" data-tags={tags.join(" ")}>
-                    <PortfolioPost title = {title} image = {image.url} description = {description} link = {link}/>
+                    <PortfolioPost title = {title} images = {images} description = {description} link = {link}/>
                 </div>);
         })}
     </div>
