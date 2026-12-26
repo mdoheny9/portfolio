@@ -1,6 +1,5 @@
 ---
 import "./Modal.css";
-import GitHubLink from "./GitHubLink.astro"
 import Carousel from "./Carousel.astro"
 
 const {title, description, images = [], link} = Astro.props;
@@ -21,9 +20,8 @@ const close = `document.getElementById('${modalId}').classList.remove('active')`
   <div class="modal-content" onclick="event.stopPropagation()">
     <button type="button" class="close-btn" aria-label="Close" onclick={close}>&times;</button>
     <div class="project-modal-body">
-        <h2>{title}</h2>
+        <h2>{link ? <a href={link} target="_blank" rel="noopener" title="View on GitHub">{title}</a> : title}</h2>
         <p>{description}</p>
-        {link && (<GitHubLink link={link}/>)}
         {images.length > 0 && (<Carousel items={images} label={title}/>)}
     </div>
   </div>

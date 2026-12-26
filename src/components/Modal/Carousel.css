@@ -25,10 +25,13 @@
     display: none;
 }
 .carousel-slide {
-    /* Fixed height, so the modal doesn't jump between photos of different shapes */
+    /* Minimum height, so the modal doesn't jump between photos of different shapes */
     flex: 0 0 auto;
-    height: var(--slide-height);
+    min-height: var(--slide-height);
+    margin: 0;
     display: flex;
+    flex-direction: column;
+    justify-content: center;
     align-items: center;
     scroll-snap-align: center;
     scroll-snap-stop: always;
@@ -36,7 +39,7 @@
 .modal-content .carousel-slide img,
 .carousel-slide video {
     max-width: var(--slide-max-width);
-    max-height: 100%;
+    max-height: var(--slide-height);
     margin: 0;
     object-fit: contain;
     border-radius: .5rem;
@@ -45,6 +48,25 @@
     /* Largest size that fits, without enlarging the photo or cropping it */
     width: min(var(--width), var(--slide-max-width), var(--slide-height) * var(--ratio));
     aspect-ratio: var(--ratio);
+}
+
+.carousel-slide figcaption {
+    width: 0;
+    min-width: 100%;
+    margin-top: .5rem;
+    font-size: .9em;
+}
+
+.carousel-slide > * {
+    transition: filter .3s ease;
+}
+.carousel-slide:not(.current) > * {
+    filter: brightness(.4) blur(3px);
+}
+@media (prefers-reduced-motion: reduce) {
+    .carousel-slide > * {
+        transition: none;
+    }
 }
 
 /* Empty space at both ends, so the first and last photos can be centred */
@@ -60,25 +82,29 @@
     transform: translateY(-50%);
     width: 44px;
     height: 44px;
-    padding: 0 0 .3rem;
+    padding: 0;
 
     display: flex;
     justify-content: center;
     align-items: center;
-    font-family: inherit;
-    font-size: 2rem;
-    line-height: 1;
-    color: white;
-    background-color: rgba(0, 0, 0, .6);
+    background: none;
     border: none;
-    border-radius: 50%;
     cursor: pointer;
+}
+.modal-content .carousel-arrow img {
+    width: 24px;
+    height: 18px;
+    image-rendering: pixelated;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    border-radius: 0;
+}
+.modal-content .carousel-arrow.prev img {
+    transform: scaleX(-1); /* flip the image to point left */
 }
 .carousel-arrow.prev { left: .25rem; }
 .carousel-arrow.next { right: .25rem; }
-.carousel-arrow:hover {
-    background-color: rgba(0, 85, 255, 1);
-}
 .carousel-arrow:disabled {
     visibility: hidden;
 }
@@ -91,18 +117,26 @@
 }
 .carousel-dot {
     /* The padding makes the tap area larger than the visible dot */
-    box-sizing: border-box;
+    display: flex;
+    justify-content: center;
+    align-items: center;
     width: 28px;
     height: 28px;
-    padding: 9px;
+    padding: 0;
+    background: none;
     border: none;
-    border-radius: 50%;
-    background-color: rgba(255, 255, 255, .35);
-    background-clip: content-box;
     cursor: pointer;
 }
-.carousel-dot[aria-current="true"] {
-    background-color: white;
+.carousel-dot::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    background: url("/assets/gfx/dot.png") center / 100% 100%;
+    image-rendering: pixelated;
+    opacity: .35;
+}
+.carousel-dot[aria-current="true"]::before {
+    opacity: 1;
 }
 
 @media (max-width: 768px) {

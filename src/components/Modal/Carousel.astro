@@ -3,34 +3,35 @@ import "./Carousel.css";
 import { readFile } from "node:fs/promises";
 import { imageMetadata } from "astro/assets/utils";
 
-// items: [{ url, alt }], where url is a file name in public/assets/photos (image or .mp4)
+// items: [{ url, alt, caption }], where url is a file name in public/assets/photos (image or .mp4)
 const { items, label } = Astro.props;
 const multiple = items.length > 1;
 
 // Photo sizes are read at build time, so the strip doesn't shift as photos load
-const slides = await Promise.all(items.map(async ({ url, alt }: any) => {
-    if (url.endsWith('.mp4')) return { url, alt, isVideo: true };
+const slides = await Promise.all(items.map(async ({ url, alt, caption }: any) => {
+    if (url.endsWith('.mp4')) return { url, alt, caption, isVideo: true };
     const file = `public/assets/photos/${url}`;
     const meta = await imageMetadata(await readFile(file), file);
     const rotated = (meta.orientation ?? 1) >= 5; // sideways phone photos
     const [width, height] = rotated ? [meta.height, meta.width] : [meta.width, meta.height];
-    return { url, alt, style: `--width: ${width}px; --ratio: ${width / height}` };
+    return { url, alt, caption, style: `--width: ${width}px; --ratio: ${width / height}` };
 }));
 ---
 <div class:list={["carousel", { multiple }]} role="group" aria-roledescription="carousel" aria-label={`${label} photos`}>
     <div class="carousel-frame">
         <div class="carousel-track">
-            {slides.map(({ url, alt, isVideo, style }: any) => (
-                <div class="carousel-slide">
+            {slides.map(({ url, alt, caption, isVideo, style }: any, i: number) => (
+                <figure class:list={["carousel-slide", { current: i === 0 }]}>
                     {isVideo
                         ? <video src={`/assets/photos/${url}`} aria-label={alt || label} preload="none" loop muted playsinline></video>
                         : <img src={`/assets/photos/${url}`} alt={alt || label} style={style} loading="lazy" decoding="async"/>}
-                </div>
+                    {caption && <figcaption>{caption}</figcaption>}
+                </figure>
             ))}
         </div>
         {multiple && (
-            <button type="button" class="carousel-arrow prev" aria-label="Previous photo" disabled>&#8249;</button>
-            <button type="button" class="carousel-arrow next" aria-label="Next photo">&#8250;</button>
+            <button type="button" class="carousel-arrow prev" aria-label="Previous photo" disabled><img src="/assets/gfx/arrow.png" alt=""/></button>
+            <button type="button" class="carousel-arrow next" aria-label="Next photo"><img src="/assets/gfx/arrow.png" alt=""/></button>
         )}
     </div>
     {multiple && (
@@ -98,6 +99,11 @@ const slides = await Promise.all(items.map(async ({ url, alt }: any) => {
         function setCurrent(index: number) {
             if (index === current) return;
             current = index;
+            showCurrent();
+        }
+
+        function showCurrent() {
+            slides.forEach((slide, i) => slide.classList.toggle("current", i === current));
             dots.forEach((dot, i) => {
                 if (i === current) dot.setAttribute("aria-current", "true");
                 else dot.removeAttribute("aria-current");
@@ -129,6 +135,8 @@ const slides = await Promise.all(items.map(async ({ url, alt }: any) => {
             clearTimeout(settleTimer);
             settleTimer = window.setTimeout(updateVideos, SETTLE_MS);
         }
+
+        showCurrent();
 
         track.addEventListener("scroll", update, { passive: true });
         // A swipe or trackpad scroll takes over from the animation

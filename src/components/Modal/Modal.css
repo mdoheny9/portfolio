@@ -151,6 +151,15 @@
     margin: 0;
     padding: 0 2.5rem; /* clears the close button */
 }
+.project-modal-body h2 a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: .25em;
+}
+.project-modal-body h2 a:hover {
+    color: white;
+}
 .project-modal-body p {
     margin: 0;
     max-width: 65ch;
@@ -169,33 +178,6 @@
     color: #c7c7c7;
     background: none;
     border: none;
-}
-
-
-/* GITHUB BUTTON */
-
-.github-button {
-    display: flex;
-    align-items: center;
-}
-.github-button a {
-    display: flex;
-    align-items: center;
-    color: white;
-    background-color: rgba(110, 110, 110, .4);
-    border-radius: 1rem;
-    text-decoration: none;
-    font-size: 1rem;
-    padding: 0.5rem 1rem;
-}
-.github-button a:hover {
-    background-color: rgba(0, 85, 255, 1);
-}
-.github-button .icon {
-    width: 1.5em;
-    height: 1.5em;
-    background-size: contain;
-    margin-right: 0.5rem;
 }
 
 
@@ -242,12 +224,5 @@
     }
     .project-modal-body {
         padding: .75rem .25rem;
-    }
-}
-
-@media (max-width: 480px) {
-    .github-button a {
-        padding: 0.75rem 1rem;
-        font-size: 0.9rem;
     }
 }
