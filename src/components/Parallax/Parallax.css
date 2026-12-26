@@ -83,3 +83,7 @@
 	#keyart-5 { background-image: url("/assets/backgrounds/Layer005-960.webp"); }
 	#keyart-7 { background-image: url("/assets/backgrounds/Title-960.webp"); }
 }
+
+@media (max-width: 480px) {
+	#keyart-7 { top: 2rem; }
+}

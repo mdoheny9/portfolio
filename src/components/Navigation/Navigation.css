@@ -39,8 +39,7 @@
     align-items: center;
     gap: 2rem;
     padding: 0rem 1rem;
-    margin-right: 18rem;
-    margin-left: 18rem;
+    margin-inline: clamp(1rem, calc(50vw - 21rem), 18rem);
 
     border: 1rem solid transparent;
     border-image: url("/assets/borders/panel-transparent-center-030-dark.png");
@@ -100,8 +99,8 @@
     }
 
     .navbar {
-        margin-left: 1rem;
-        margin-right: 1rem;
+        gap: 0.5rem;
+        padding: 0;
     }
     .navbar a {
         font-size: 0.85rem;
@@ -114,8 +113,15 @@
 }
 
 @media (max-width: 480px) {
+    .navbar {
+        gap: 0.25rem;
+        margin-inline: 0.5rem;
+    }
     .navbar a {
-        padding: 0.75rem 1rem;
-        font-size: 0.9rem;
+        padding: 0.75rem 0.4rem;
+        font-size: 0.8rem;
+    }
+    .navbar .icon {
+        display: none;
     }
 }
